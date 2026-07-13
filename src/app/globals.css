@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fff8f6;
+  --foreground: #251913;
+  
+  --primary: #9d4300;
+  --primary-container: #f97316;
+  --secondary: #006e2d;
+  --on-surface: #251913;
+  --on-surface-variant: #584237;
+  --outline: #8c7164;
+  --outline-variant: #e0c0b1;
+  --error: #ba1a1a;
+  
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #fff1eb;
+  --surface-container: #ffeae0;
+  --surface-container-high: #fce3d9;
+  --surface-container-highest: #f6ded3;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  
+  --color-primary: var(--primary);
+  --color-primary-container: var(--primary-container);
+  --color-secondary: var(--secondary);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-error: var(--error);
+  
+  --color-surface-lowest: var(--surface-container-lowest);
+  --color-surface-low: var(--surface-container-low);
+  --color-surface: var(--surface-container);
+  --color-surface-high: var(--surface-container-high);
+  --color-surface-highest: var(--surface-container-highest);
+
+  --font-display: "Plus Jakarta Sans", "Inter", sans-serif;
+  --font-sans: "Inter", sans-serif;
+  
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.hero-gradient {
+  background: radial-gradient(circle at 50% 50%, rgba(249, 115, 22, 0.1) 0%, transparent 70%);
+}
+
+.recipe-card:hover .recipe-img {
+  transform: scale(1.05);
+}
+
+/* Accordion transition utility */
+.accordion-content {
+  transition: max-height 0.3s cubic-bezier(0, 1, 0, 1);
+}

@@ -8,6 +8,7 @@ import Cookies from 'js-cookie';
 interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<User>;
   register: (name: string, email: string, password: string) => Promise<User>;
+  loginWithGoogle: (idToken: string) => Promise<User>;
   logout: () => Promise<void>;
   clearError: () => void;
   error: string | null;
@@ -26,14 +27,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   useEffect(() => {
     const initializeAuth = async () => {
-      const token = Cookies.get('token');
-      if (!token) {
-        setState((prev) => ({ ...prev, isLoading: false }));
-        return;
-      }
-
       try {
         const user = await authService.getMe();
+        const token = Cookies.get('token') || null;
         setState({
           user,
           token,
@@ -41,8 +37,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           isLoading: false,
         });
       } catch (err) {
-        console.error('Session initialization failed:', err);
-        Cookies.remove('token');
         setState({
           user: null,
           token: null,
@@ -97,6 +91,27 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  const loginWithGoogle = async (idToken: string): Promise<User> => {
+    setState((prev) => ({ ...prev, isLoading: true }));
+    setError(null);
+    try {
+      const user = await authService.googleLogin(idToken);
+      const token = Cookies.get('token') || null;
+      setState({
+        user,
+        token,
+        isAuthenticated: true,
+        isLoading: false,
+      });
+      return user;
+    } catch (err: any) {
+      const msg = err.response?.data?.message || err.message || 'Google login failed';
+      setError(msg);
+      setState((prev) => ({ ...prev, isLoading: false }));
+      throw new Error(msg);
+    }
+  };
+
   const logout = async () => {
     setState((prev) => ({ ...prev, isLoading: true }));
     try {
@@ -117,7 +132,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const clearError = () => setError(null);
 
   return (
-    <AuthContext.Provider value={{ ...state, login, register, logout, error, clearError }}>
+    <AuthContext.Provider value={{ ...state, login, register, loginWithGoogle, logout, error, clearError }}>
       {children}
     </AuthContext.Provider>
   );
@@ -130,3 +145,4 @@ export const useAuth = () => {
   }
   return context;
 };
+

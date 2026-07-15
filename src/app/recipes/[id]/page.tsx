@@ -15,8 +15,9 @@ import { recipeService } from '@/services/recipeService';
 import { formatCookingTime, getDifficultyVariant, formatDate, getInitials } from '@/lib/utils';
 import { RecipeCard } from '@/components/recipe/RecipeCard';
 
-export default function RecipeDetailsPage({ params }: { params: { id: string } }) {
-  const recipeId = params.id;
+export default function RecipeDetailsPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = React.use(params);
+  const recipeId = resolvedParams.id;
 
   // Fetch current recipe
   const {

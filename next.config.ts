@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'i.imgur.com' },
       { protocol: 'https', hostname: '**.pexels.com' },
       { protocol: 'https', hostname: '**.pixabay.com' },
+      { protocol: 'https', hostname: 'picsum.photos' },
     ],
   },
 };

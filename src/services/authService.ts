@@ -42,4 +42,15 @@ export const authService = {
     if (!data) throw new Error(response.data.error || 'Failed to fetch user session');
     return data;
   },
+
+  async googleLogin(idToken: string): Promise<User> {
+    const response = await api.post<ApiResponse<User & { token: string }>>('/auth/google', {
+      idToken,
+    });
+    const data = response.data.data;
+    if (!data) throw new Error(response.data.error || 'Google login failed');
+    Cookies.set('token', data.token, { expires: 7 });
+    return data;
+  },
 };
+

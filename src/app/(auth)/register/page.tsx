@@ -11,6 +11,7 @@ import { Eye, EyeOff, Mail, Lock, User } from 'lucide-react';
 import { useAuth } from '@/store/AuthContext';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { GoogleLogin } from '@react-oauth/google';
 
 const registerSchema = z
   .object({
@@ -35,7 +36,7 @@ type RegisterFormData = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { register: registerUser } = useAuth();
+  const { register: registerUser, loginWithGoogle } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -162,7 +163,37 @@ export default function RegisterPage() {
         >
           {isSubmitting ? 'Creating account...' : 'Create account'}
         </Button>
+
+        <div className="relative flex items-center gap-3">
+          <div className="flex-1 border-t border-outline-variant" />
+          <span className="text-xs text-outline">or</span>
+          <div className="flex-1 border-t border-outline-variant" />
+        </div>
+
+        {/* Google Login Component */}
+        <div className="flex justify-center w-full">
+          <GoogleLogin
+            onSuccess={async (credentialResponse) => {
+              if (credentialResponse.credential) {
+                try {
+                  await loginWithGoogle(credentialResponse.credential);
+                  toast.success('Signed in with Google! 🍳');
+                  router.push('/');
+                } catch (err: any) {
+                  toast.error(err.message || 'Google authentication failed');
+                }
+              }
+            }}
+            onError={() => {
+              toast.error('Google Sign-In failed');
+            }}
+            useOneTap
+            shape="pill"
+            width={380}
+          />
+        </div>
       </form>
+
 
       {/* Footer */}
       <p className="mt-8 text-center text-xs text-on-surface-variant">

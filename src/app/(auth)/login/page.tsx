@@ -11,6 +11,7 @@ import { Eye, EyeOff, Mail, Lock } from 'lucide-react';
 import { useAuth } from '@/store/AuthContext';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { GoogleLogin } from '@react-oauth/google';
 
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -21,7 +22,7 @@ type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
 
   const {
@@ -121,6 +122,29 @@ export default function LoginPage() {
           <div className="flex-1 border-t border-outline-variant" />
         </div>
 
+        {/* Google Login Component */}
+        <div className="flex justify-center w-full">
+          <GoogleLogin
+            onSuccess={async (credentialResponse) => {
+              if (credentialResponse.credential) {
+                try {
+                  await loginWithGoogle(credentialResponse.credential);
+                  toast.success('Signed in with Google! 🍳');
+                  router.push('/');
+                } catch (err: any) {
+                  toast.error(err.message || 'Google authentication failed');
+                }
+              }
+            }}
+            onError={() => {
+              toast.error('Google Sign-In failed');
+            }}
+            useOneTap
+            shape="pill"
+            width={380}
+          />
+        </div>
+
         <Button
           type="button"
           variant="outline"
@@ -142,3 +166,4 @@ export default function LoginPage() {
     </div>
   );
 }
+
